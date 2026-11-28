@@ -6,6 +6,7 @@ call is not run: the model gets a reminder instead. The third ends the turn.
 """
 
 import json
+import posixpath
 from collections.abc import Callable
 from typing import Any
 
@@ -33,7 +34,8 @@ class LoopGuard:
     def _earlier(self, name: str, args: dict[str, Any]) -> tuple[str | None, str]:
         """(earlier result if this call repeats one, key to store this call under)."""
         if name == "read_file":
-            path = str(args.get("path", "")).strip().lstrip("./")
+            raw = str(args.get("path", "")).strip()
+            path = posixpath.normpath(raw.replace("\\", "/"))
             start = int(args.get("start_line") or 1)
             end = args.get("end_line")
             span = (start, float(end) if end is not None else float("inf"))
