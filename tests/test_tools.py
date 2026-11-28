@@ -149,6 +149,7 @@ def test_read_file_past_end(tools: Toolbox) -> None:
         ("../outside.txt", "outside the repo"),
         ("app/../../outside.txt", "outside the repo"),
         ("/etc/passwd", "outside the repo"),
+        ("\\etc\\passwd", "outside the repo"),
         (".env", "not a file the tutor can read"),
         ("node_modules/dep/index.js", "not a file the tutor can read"),
         ("logo.png", "not a file the tutor can read"),
