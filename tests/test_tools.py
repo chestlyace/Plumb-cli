@@ -176,6 +176,13 @@ def test_file_swapped_for_symlink_after_map_is_refused(
     assert out.startswith("Error:") and "symlink" in out
 
 
+def test_secret_file_is_refused_when_git_does_not_ignore_it(repo: Path) -> None:
+    write(repo, ".gitignore", "")
+    tools = Toolbox(repo, repo / ".tutor", build_repo_map(repo, repo / ".tutor", NOW))
+    assert "not a file the tutor can read" in tools.read_file(".env")
+    assert tools.grep("SECRET=1").startswith("No matches")
+
+
 # list_dir
 
 

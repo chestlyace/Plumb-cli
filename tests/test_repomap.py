@@ -104,6 +104,31 @@ def test_file_listing_without_git_uses_fixed_list(tmp_path: Path) -> None:
     assert list_repo_files(tmp_path) == ["a.py"]
 
 
+SECRETS = [
+    ".env",
+    ".env.local",
+    "config/.env.production",
+    "deploy/server.pem",
+    "certs/TLS.KEY",
+    "id_ed25519",
+    ".npmrc",
+]
+NOT_SECRETS = [".env.example", "environment.py", "id_ed25519.pub"]
+
+
+@pytest.mark.parametrize("tracked_by_git", [True, False])
+def test_file_listing_hides_secrets_git_does_not_ignore(
+    tmp_path: Path, tracked_by_git: bool
+) -> None:
+    for rel in [*SECRETS, *NOT_SECRETS]:
+        write(tmp_path, rel, "x = 1\n")
+    if tracked_by_git:
+        git(tmp_path, "init", "-q")
+        git(tmp_path, "add", "-A")
+        git(tmp_path, "commit", "-q", "-m", "first commit")
+    assert list_repo_files(tmp_path) == NOT_SECRETS
+
+
 def test_python_symbols_and_imports() -> None:
     result = parse_file(
         "m.py",
