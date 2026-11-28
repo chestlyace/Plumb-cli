@@ -192,6 +192,22 @@ def test_loop_guard_ranges() -> None:
         guard.run("read_file", {"path": "a.py", "start_line": 1, "end_line": 2}, ok)
 
 
+@pytest.mark.parametrize("other", ["/app/db.py", "../app/db.py", ".app/db.py"])
+def test_loop_guard_tells_different_paths_apart(other: str) -> None:
+    guard = LoopGuard()
+    guard.run("read_file", {"path": other}, lambda: "first")
+    assert guard.run("read_file", {"path": "app/db.py"}, lambda: "second") == "second"
+
+
+@pytest.mark.parametrize("same", ["app//db.py", "app\\db.py"])
+def test_loop_guard_sees_one_file_spelled_two_ways(same: str) -> None:
+    guard = LoopGuard()
+    guard.run("read_file", {"path": "app/db.py"}, lambda: "first")
+    assert guard.run("read_file", {"path": same}, lambda: "second").startswith(
+        "You already"
+    )
+
+
 def test_loop_guard_other_tools_need_identical_args() -> None:
     guard = LoopGuard()
     ok = lambda: "r"
