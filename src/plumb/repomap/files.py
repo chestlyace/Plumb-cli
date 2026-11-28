@@ -1,4 +1,7 @@
-"""List the repo's files: git's view of the repo, then a fixed ignore list."""
+"""List the repo's files: git's view of the repo, then a fixed ignore list.
+
+Files that usually hold credentials are left out even when git tracks them.
+"""
 
 import os
 import subprocess
@@ -7,12 +10,33 @@ from pathlib import Path
 IGNORED_DIRS = frozenset(
     {".git", ".tutor", "node_modules", ".venv", "venv", "__pycache__", "dist", "build"}
 )
+SECRET_NAMES = frozenset(
+    {
+        ".env",
+        ".netrc",
+        ".npmrc",
+        ".pypirc",
+        "id_rsa",
+        "id_dsa",
+        "id_ecdsa",
+        "id_ed25519",
+    }
+)
+SECRET_SUFFIXES = (".pem", ".key", ".p12", ".pfx")
+ENV_TEMPLATES = frozenset({".env.example", ".env.sample", ".env.template"})
 BINARY_SNIFF_BYTES = 8192
 
 
 def _ignored(rel_path: str) -> bool:
     folders = rel_path.split("/")[:-1]
     return any(part in IGNORED_DIRS or part.startswith(".") for part in folders)
+
+
+def _secret(rel_path: str) -> bool:
+    name = rel_path.rsplit("/", 1)[-1].lower()
+    if name.startswith(".env."):
+        return name not in ENV_TEMPLATES
+    return name in SECRET_NAMES or name.endswith(SECRET_SUFFIXES)
 
 
 def _git_files(root: Path) -> list[str] | None:
@@ -51,7 +75,7 @@ def list_repo_files(root: Path) -> list[str]:
         candidates = _walk_files(root)
     files: list[str] = []
     for rel in candidates:
-        if _ignored(rel):
+        if _ignored(rel) or _secret(rel):
             continue
         path = root / rel
         # Symlinks are skipped so the map never reaches outside the repo.
