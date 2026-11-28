@@ -35,7 +35,8 @@ class Scope:
         rel = posixpath.normpath(raw.replace("\\", "/"))
         if rel == ".":
             return ""
-        if rel == ".." or rel.startswith("../"):
+        # Still rooted here: Windows doesn't call "/etc/passwd" absolute without a drive.
+        if rel == ".." or rel.startswith(("../", "/")):
             raise OutOfScope("path is outside the repo")
         return rel
 
