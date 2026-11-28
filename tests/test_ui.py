@@ -169,7 +169,9 @@ async def test_narrow_terminal_stacks_the_panes(repo: Path) -> None:
         await wait_for(pilot, lambda: title(app).startswith("Question 1/2"))
         assert app.screen.has_class("-narrow")
         left, panel = app.query_one("#left"), app.query_one(QuestionPanel)
-        assert panel.region.y > left.region.y and panel.region.x == left.region.x
+        # Textual adds the class right after a layout, then lays out again.
+        await wait_for(pilot, lambda: panel.region.y > left.region.y)
+        assert panel.region.x == left.region.x
 
 
 async def test_errors_are_shown_and_the_chat_continues(repo: Path) -> None:
