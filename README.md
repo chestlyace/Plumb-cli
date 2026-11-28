@@ -108,6 +108,9 @@ machine; set `fallback_name = ""` to stay fully local.
   invalid output, loop detection, and a fallback model.
 - **Textual** for the chat; the engine never imports the UI.
 
+The decisions behind this, and the reason for each, are in
+[ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Develop
 
 ```sh
