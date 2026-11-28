@@ -1,10 +1,10 @@
-# Codebase Tutor — Architecture
+# Plumb — Architecture
 
-Oct 3, 2026 · @Preshu
+Oct 3, 2026 · @chestlyace
 
 ## Overview
 
-The Codebase Tutor is a local-first command-line tool that teaches a developer her own codebase, and checks she understands each architectural decision before and after code is written. It is built for one real person: a software-engineer friend who asked why she should keep learning when an AI agent can write the code.
+Plumb is a local-first command-line tool that teaches a developer her own codebase, and checks she understands each architectural decision before and after code is written. It is built for one real person: a software-engineer friend who asked why she should keep learning when an AI agent can write the code.
 
 It runs on her laptop with an open-weight model served by Ollama. Her code never leaves her machine, the model is a setting she can swap, and it costs nothing to run.
 
